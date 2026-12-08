@@ -4,6 +4,8 @@
 
 AI-powered humanitarian missing-person detection and recovery platform.
 
+**Live demo:** https://findai-app.vercel.app (admin: `admin@findai.com` / `admin123`)
+
 ## Quick Start
 
 ### Backend

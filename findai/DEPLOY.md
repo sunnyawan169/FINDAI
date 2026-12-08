@@ -1,5 +1,16 @@
 # Deploying FindAI
 
+## Current deployment (Vercel, all-in-one)
+
+Live at **https://findai-app.vercel.app**. Vercel project `findai` is deployed from this `findai/` folder:
+
+- `vercel.json` builds the React app (`frontend/`) and serves the FastAPI backend as a Python function (`api/index.py`).
+- The database is SQLite in `/tmp` (temporary); demo data is re-seeded automatically on a fresh instance.
+- `JWT_SECRET_KEY` is set as an encrypted Vercel environment variable.
+- Face models in `backend/models/` are uploaded with the deployment (they are git-ignored, so deploy from a local copy that has them, or they are downloaded at startup).
+
+The sections below describe the optional production setup with persistent storage (Render + Supabase).
+
 | Part | Host | Why |
 |------|------|-----|
 | Website (React) | **Vercel** | Static site + rewrites `/api`, `/uploads`, `/snapshots` to the backend |
