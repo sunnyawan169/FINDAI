@@ -1,0 +1,18 @@
+# Never upload secrets or local data
+.env
+**/.env
+**/.jwt_secret
+**/*.db
+**/*.db-shm
+**/*.db-wal
+**/*.db-journal
+backend/uploads/*
+backend/snapshots/*
+backend/videos/*
+# backend/models/*.onnx IS uploaded (face models, ~39 MB) so cold starts need no download
+
+# Local environments / build output
+backend/venv
+frontend/node_modules
+frontend/dist
+**/__pycache__

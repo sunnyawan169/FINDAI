@@ -137,11 +137,18 @@ class OpenCVProvider(FaceProvider):
             self._det = self._rec = None
 
     def _ensure_model(self, key: str) -> Path:
+        import os
+
         name, url = self.MODELS[key]
-        path = self.MODEL_DIR / name
+        bundled = self.MODEL_DIR / name
+        if bundled.exists() and bundled.stat().st_size >= 100_000:
+            return bundled
+        # Read-only hosts (e.g. Vercel) set FACE_MODEL_DIR=/tmp/... for downloads.
+        target_dir = Path(os.environ.get("FACE_MODEL_DIR", str(self.MODEL_DIR)))
+        path = target_dir / name
         if not path.exists() or path.stat().st_size < 100_000:
             import urllib.request
-            self.MODEL_DIR.mkdir(parents=True, exist_ok=True)
+            target_dir.mkdir(parents=True, exist_ok=True)
             logger.info(f"Downloading face model {name} ...")
             tmp = path.with_suffix(".part")
             urllib.request.urlretrieve(url, tmp)
