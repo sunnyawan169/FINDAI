@@ -1,0 +1,48 @@
+# Render Blueprint — FindAI backend (FastAPI).
+# Render dashboard → New → Blueprint → pick this repository.
+# Values marked `sync: false` are asked for once in the dashboard (never commit them).
+services:
+  - type: web
+    name: findai-backend
+    runtime: python
+    rootDir: findai/backend
+    plan: free
+    region: singapore
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips="*"
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      # Supabase Postgres (Session pooler), e.g.
+      # postgresql+psycopg2://postgres.REF:PASSWORD@aws-0-REGION.pooler.supabase.com:5432/postgres?sslmode=require
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: STORAGE_PROVIDER
+        value: supabase
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_KEY
+        sync: false
+      - key: SUPABASE_BUCKET
+        value: findai
+      - key: FACE_PROVIDER
+        value: opencv
+      - key: DEV_MODE
+        value: "false"
+      - key: RATE_LIMIT_ENABLED
+        value: "true"
+      - key: TRUST_PROXY_HEADERS
+        value: "true"
+      # Set to your Vercel site URL, e.g. ["https://findai.vercel.app"]
+      - key: CORS_ORIGINS
+        sync: false
+      # Optional: Gmail SMTP for password-reset emails
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: DASHSCOPE_API_KEY
+        sync: false

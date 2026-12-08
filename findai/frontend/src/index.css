@@ -1,0 +1,118 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Leaflet fix for Tailwind */
+.leaflet-container { z-index: 1; }
+
+/* Direction 1 — radar grid motif for the dark command-center surfaces */
+.ops-grid {
+  background-image:
+    linear-gradient(rgba(94, 234, 212, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(94, 234, 212, 0.045) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+::selection { background: #fbbf24; color: #08111a; }
+
+/* Direction 1 — monospace uppercase micro-label ("OPS-01 · …", "CASE STATUS · LIVE").
+   In Urdu the same slot falls back to Nastaliq with no case and no tracking,
+   because letter-spacing breaks the script's joined letterforms. */
+.ops-micro {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  unicode-bidi: isolate;
+}
+html[lang='ur'] .ops-micro {
+  font-family: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', serif;
+  text-transform: none;
+  letter-spacing: 0;
+  line-height: 2;
+}
+
+/* Fields holding IDs / CNIC / phone / coordinates stay LTR in Urdu mode so
+   Latin text and digits read in their natural order while the form around
+   them flows right-to-left. */
+.ltr-field { direction: ltr; text-align: left; }
+
+/* ── Urdu (Nastaliq) typography — active while <html lang="ur" dir="rtl">.
+   Set by useHtmlLanguage() on the citizen pages only, so the staff/ops tool
+   keeps its LTR Latin layout. ── */
+html[lang='ur'] body {
+  font-family: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', 'Urdu Typesetting', serif;
+  /* Nastaliq stacks its glyphs vertically — tight leading clips them. */
+  line-height: 2;
+}
+html[lang='ur'] input,
+html[lang='ur'] select,
+html[lang='ur'] textarea,
+html[lang='ur'] button {
+  font-family: inherit;
+  line-height: 1.8;
+}
+/* Headings/chips that opt into compact leading would otherwise clip. */
+html[lang='ur'] .leading-none,
+html[lang='ur'] .leading-tight,
+html[lang='ur'] .leading-snug { line-height: 1.9; }
+/* Keep tracking only on the LTR monospace runs that actually need it. */
+html[lang='ur'] .tracking-wider:not(.font-mono):not(.ltr-field),
+html[lang='ur'] .tracking-wide:not(.font-mono):not(.ltr-field),
+html[lang='ur'] .tracking-widest:not(.font-mono):not(.ltr-field) { letter-spacing: 0; }
+/* IDs and case numbers stay isolated LTR runs so `MIS-2026-000001 • MP-0024`
+   is never reordered by the bidi algorithm. */
+html[lang='ur'] .font-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Nastaliq Urdu', monospace;
+  unicode-bidi: isolate;
+}
+
+/* Direction 1 — dark treatment for the Leaflet map (ops + citizen pages).
+   Only the tile pane is inverted, so markers/pins keep their real colours. */
+.ops-map-dark .leaflet-container { background: #08111a; }
+.ops-map-dark .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.92) saturate(0.65);
+}
+.ops-map-dark .leaflet-control-attribution {
+  background: rgba(8, 17, 26, 0.82);
+  color: #5b8296;
+}
+.ops-map-dark .leaflet-control-attribution a { color: #5b8296; }
+.ops-map-dark .leaflet-bar a {
+  background: #10222e;
+  color: #c3d6df;
+  border-color: #16303e;
+}
+.ops-map-dark .leaflet-bar a:hover { background: #16303e; color: #fbbf24; }
+
+/* Custom scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #3d6478; border-radius: 3px; }
+
+/* Every FindAI surface — ops tool and citizen portal — is on the dark
+   command-center palette, so the page canvas is dark at the document level.
+   `.ops-shell` stays on the page roots as a semantic marker. */
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background-color: #08111a;
+  color: #e2e8f0;
+  color-scheme: dark;
+}
+
+/* Toast slide-up animation */
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-slide-up {
+  animation: slide-up 0.3s ease-out;
+}
+
+/* Smooth page transitions */
+main > div {
+  animation: fade-in 0.2s ease-out;
+}
+@keyframes fade-in {
+  from { opacity: 0.7; }
+  to { opacity: 1; }
+}
