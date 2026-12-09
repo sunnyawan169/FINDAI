@@ -25,6 +25,16 @@ from app.models.models import (
 from app.models.user import User
 from app.services.auth_service import hash_password
 
+# Fixed (deterministic) IDs: every server instance that seeds the demo data
+# creates identical rows, so a login token issued by one instance is valid on
+# all of them (serverless hosts may run several instances at once).
+_NS = uuid.UUID("6f1c2a4e-9b8d-4c3a-a1f0-0f1da1de0000")
+
+
+def _sid(key: str) -> str:
+    return str(uuid.uuid5(_NS, key))
+
+
 # ─── Demo Data ────────────────────────────────────────────────
 
 DEMO_CASES = [
@@ -68,7 +78,7 @@ def seed():
 
     # ── Create Users ──────────────────────────────────────────
     admin = User(
-        id=str(uuid.uuid4()),
+        id=_sid("user:admin@findai.com"),
         email="admin@findai.com",
         name="Admin User",
         password_hash=hash_password("admin123"),
@@ -79,7 +89,7 @@ def seed():
     db.add(admin)
 
     demo_user = User(
-        id=str(uuid.uuid4()),
+        id=_sid("user:user@findai.com"),
         email="user@findai.com",
         name="Demo User",
         password_hash=hash_password("user123"),
@@ -99,7 +109,7 @@ def seed():
         # Alternate between admin and demo user as reporter
         reporter_id = admin.id if i % 2 == 0 else demo_user.id
         person = MissingPerson(
-            id=str(uuid.uuid4()),
+            id=_sid(f"case:{i + 1}"),
             case_id=f"MP-{i + 1:04d}",
             name=case["name"],
             age=case["age"],
@@ -130,7 +140,7 @@ def seed():
     cameras = []
     for cam_data in cameras_data:
         cam = Camera(
-            id=str(uuid.uuid4()),
+            id=_sid(f"camera:{cam_data['name']}"),
             camera_name=cam_data["name"],
             location=cam_data["location"],
             latitude=cam_data["lat"],
@@ -146,14 +156,14 @@ def seed():
 
     # ── Create Notifications ──────────────────────────────────
     db.add(Notification(
-        id=str(uuid.uuid4()),
+        id=_sid("notif:admin-welcome"),
         user_id=admin.id,
         type="SYSTEM",
         title="Welcome to FindAI",
         message="System initialized with demo data. Register missing persons with photos to begin.",
     ))
     db.add(Notification(
-        id=str(uuid.uuid4()),
+        id=_sid("notif:user-welcome"),
         user_id=demo_user.id,
         type="SYSTEM",
         title="Welcome to FindAI",
